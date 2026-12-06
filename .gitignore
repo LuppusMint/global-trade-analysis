@@ -1,0 +1,27 @@
+# Raw data (reproducible via scripts/fetch_world_bank_data.py)
+data/raw/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+
+# Tooling & runtime scratch
+.duckdb_tmp/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.agent-ops/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

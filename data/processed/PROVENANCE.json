@@ -1,0 +1,130 @@
+{
+  "dataset": "World Bank Open Data - World Development Indicators (WDI)",
+  "api_version": "v2",
+  "license": "CC BY 4.0",
+  "license_url": "https://datacatalog.worldbank.org/public-licenses#cc-by",
+  "citation": "World Bank. World Development Indicators (WDI), World Bank Open Data API v2. https://data.worldbank.org/",
+  "downloaded_at_utc": "2026-12-06T18:42:42Z",
+  "year_range_requested": [
+    1990,
+    2025
+  ],
+  "economy_counts": {
+    "sovereign_and_territories": 217,
+    "world_bank_aggregates": 79,
+    "total_catalog_entries": 296
+  },
+  "row_counts": {
+    "world_bank_trade": 68408,
+    "sovereign_rows": 58694,
+    "aggregate_rows": 9714,
+    "coverage_audit_rows": 396
+  },
+  "indicators": {
+    "NE.EXP.GNFS.CD": {
+      "max_complete_year": 2024,
+      "last_year_with_data": 2025,
+      "unit": "usd_current",
+      "agg_method": "sum",
+      "lastupdated": "2026-11-11",
+      "endpoint": "https://api.worldbank.org/v2/country/all/indicator/NE.EXP.GNFS.CD?date=1990:2025&format=json&per_page=2000"
+    },
+    "NE.IMP.GNFS.CD": {
+      "max_complete_year": 2024,
+      "last_year_with_data": 2025,
+      "unit": "usd_current",
+      "agg_method": "sum",
+      "lastupdated": "2026-11-11",
+      "endpoint": "https://api.worldbank.org/v2/country/all/indicator/NE.IMP.GNFS.CD?date=1990:2025&format=json&per_page=2000"
+    },
+    "NE.EXP.GNFS.KD": {
+      "max_complete_year": 2024,
+      "last_year_with_data": 2025,
+      "unit": "usd_constant_2015",
+      "agg_method": "sum",
+      "lastupdated": "2026-11-11",
+      "endpoint": "https://api.worldbank.org/v2/country/all/indicator/NE.EXP.GNFS.KD?date=1990:2025&format=json&per_page=2000"
+    },
+    "NE.IMP.GNFS.KD": {
+      "max_complete_year": 2024,
+      "last_year_with_data": 2025,
+      "unit": "usd_constant_2015",
+      "agg_method": "sum",
+      "lastupdated": "2026-11-11",
+      "endpoint": "https://api.worldbank.org/v2/country/all/indicator/NE.IMP.GNFS.KD?date=1990:2025&format=json&per_page=2000"
+    },
+    "NY.GDP.MKTP.CD": {
+      "max_complete_year": 2025,
+      "last_year_with_data": 2025,
+      "unit": "usd_current",
+      "agg_method": "sum",
+      "lastupdated": "2026-11-11",
+      "endpoint": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?date=1990:2025&format=json&per_page=2000"
+    },
+    "NY.GDP.MKTP.KD": {
+      "max_complete_year": 2025,
+      "last_year_with_data": 2025,
+      "unit": "usd_constant_2015",
+      "agg_method": "sum",
+      "lastupdated": "2026-11-11",
+      "endpoint": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD?date=1990:2025&format=json&per_page=2000"
+    },
+    "NE.TRD.GNFS.ZS": {
+      "max_complete_year": 2024,
+      "last_year_with_data": 2025,
+      "unit": "pct_gdp",
+      "agg_method": "mean",
+      "lastupdated": "2026-11-11",
+      "endpoint": "https://api.worldbank.org/v2/country/all/indicator/NE.TRD.GNFS.ZS?date=1990:2025&format=json&per_page=2000"
+    },
+    "TM.TAX.MRCH.WM.AR.ZS": {
+      "max_complete_year": 2022,
+      "last_year_with_data": 2022,
+      "unit": "pct_tariff",
+      "agg_method": "mean",
+      "lastupdated": "2026-11-11",
+      "endpoint": "https://api.worldbank.org/v2/country/all/indicator/TM.TAX.MRCH.WM.AR.ZS?date=1990:2025&format=json&per_page=2000"
+    },
+    "TM.TAX.MRCH.SM.AR.ZS": {
+      "max_complete_year": 2022,
+      "last_year_with_data": 2022,
+      "unit": "pct_tariff",
+      "agg_method": "mean",
+      "lastupdated": "2026-11-11",
+      "endpoint": "https://api.worldbank.org/v2/country/all/indicator/TM.TAX.MRCH.SM.AR.ZS?date=1990:2025&format=json&per_page=2000"
+    },
+    "TM.TAX.MRCH.WM.FN.ZS": {
+      "max_complete_year": 2022,
+      "last_year_with_data": 2022,
+      "unit": "pct_tariff",
+      "agg_method": "mean",
+      "lastupdated": "2026-11-11",
+      "endpoint": "https://api.worldbank.org/v2/country/all/indicator/TM.TAX.MRCH.WM.FN.ZS?date=1990:2025&format=json&per_page=2000"
+    },
+    "TM.TAX.MRCH.SM.FN.ZS": {
+      "max_complete_year": 2022,
+      "last_year_with_data": 2022,
+      "unit": "pct_tariff",
+      "agg_method": "mean",
+      "lastupdated": "2026-11-11",
+      "endpoint": "https://api.worldbank.org/v2/country/all/indicator/TM.TAX.MRCH.SM.FN.ZS?date=1990:2025&format=json&per_page=2000"
+    }
+  },
+  "files": {
+    "world_bank_trade": {
+      "path": "data/processed/world_bank_trade.parquet",
+      "sha256": "4f2ecc0d85fef90f68ef6f566b4aa98f5d7da1b66492ee1905409d3288f799a0",
+      "bytes": 602263
+    },
+    "economies": {
+      "path": "data/processed/economies.parquet",
+      "sha256": "7c0e96b978d022787bf40b09787145d0886789b91def6296d60a1d033bb3ea24",
+      "bytes": 12465
+    },
+    "coverage_audit": {
+      "path": "data/processed/coverage_audit.parquet",
+      "sha256": "d775a872bbcc8b211e5ce4831f4d48b9e9ac73a95680679e1e7ca615ba64655e",
+      "bytes": 6612
+    }
+  }
+}
