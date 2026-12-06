@@ -1,0 +1,7 @@
+scope,candidate_model,benchmark_model,loss_metric,n_pairs,mean_loss_diff,dm_hln_stat,p_value
+Pooled h=1 across 15 benchmark series,DampedHolt,Naive,log_squared_error,150.0,0.000497732652693232,0.6793932159530073,0.4979428030422197
+Pooled h=1 across 15 benchmark series,DampedHolt,Drift,log_squared_error,150.0,-0.0005415983059258518,-0.9579352650336582,0.3396471656956659
+Pooled h=1 across 15 benchmark series,LogARIMA,Naive,log_squared_error,150.0,0.0011150720125482167,1.0596619903873066,0.29101314835041153
+Pooled h=1 across 15 benchmark series,LogARIMA,Drift,log_squared_error,150.0,7.57410539291324e-05,0.3944446547261193,0.6938167828012995
+Pooled h=1 across 15 benchmark series,Ensemble,Naive,log_squared_error,150.0,0.0006113586172977467,0.6963587106011128,0.487289084398023
+Pooled h=1 across 15 benchmark series,Ensemble,Drift,log_squared_error,150.0,-0.00042797234132133777,-1.1989506371229046,0.23245043373565624
