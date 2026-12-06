@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Global Trade Macroeconomic Atlas | World Bank WDI (1990-2025)</title>
+  <meta name="description" content="Quantitative analysis of global trade concentration, tariff liberalization, panel econometrics, and rolling-origin time-series forecasting on World Bank Open Data.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer crossorigin="anonymous"></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-grid">
+      <div>
+        <h1 class="site-title">Global Trade Macroeconomic Atlas</h1>
+        <p class="site-subtitle">
+          Nominal vs. real volume decomposition, structural concentration, Two-Way Fixed Effects
+          tariff econometrics, and rolling-origin log-scale forecasting (World Bank WDI, 1990-2025).
+        </p>
+      </div>
+      <div class="header-meta">
+        <dl class="meta-list">
+          <div>
+            <dt>Data Source</dt>
+            <dd>World Bank API v2 (CC BY 4.0)</dd>
+          </div>
+          <div>
+            <dt>Complete Sovereign Cutoff</dt>
+            <dd class="mono">2024 (2025 provisional)</dd>
+          </div>
+          <div>
+            <dt>Source Code</dt>
+            <dd><a href="https://github.com/LuppusMint/global-trade-analysis" target="_blank" rel="noopener noreferrer">GitHub Repository</a></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-bar-wrap" aria-label="Analytical sections">
+    <div class="container">
+      <div class="tablist" role="tablist" aria-label="Atlas sections">
+        <button type="button" role="tab" id="tab-overview" aria-selected="true" data-panel="panel-overview">Global Overview</button>
+        <button type="button" role="tab" id="tab-concentration" aria-selected="false" tabindex="-1" data-panel="panel-concentration">Concentration &amp; Breaks</button>
+        <button type="button" role="tab" id="tab-tariffs" aria-selected="false" tabindex="-1" data-panel="panel-tariffs">Tariffs &amp; TWFE</button>
+        <button type="button" role="tab" id="tab-country" aria-selected="false" tabindex="-1" data-panel="panel-country">Country Explorer &amp; SQL</button>
+        <button type="button" role="tab" id="tab-forecasting" aria-selected="false" tabindex="-1" data-panel="panel-forecasting">Forecasting &amp; Backtest</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="container main-wrap" tabindex="-1">
+    <div id="load-status" class="status-banner" role="status" aria-live="polite">
+      Loading verified analytical datasets...
+    </div>
+
+    <!-- PANEL 1: OVERVIEW -->
+    <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="tab-panel">
+      <div class="kpi-strip" id="overview-kpis" aria-label="Headline macroeconomic metrics"></div>
+
+      <div class="two-col-grid">
+        <article class="sheet">
+          <div class="sheet-head">
+            <h2>World Exports: Current US$ vs. Constant 2015 US$</h2>
+            <p class="sheet-note">Official World Bank WLD aggregate; 2025 is marked provisional.</p>
+          </div>
+          <div id="chart-global-series" class="plot-box"></div>
+        </article>
+
+        <article class="sheet">
+          <div class="sheet-head">
+            <h2>Implicit World Export Price Deflator (2015 = 100)</h2>
+            <p class="sheet-note">Ratio \( P_t = 100 \times X^{\text{nom}}_t / X^{\text{real}}_t \).</p>
+          </div>
+          <div id="chart-deflator" class="plot-box"></div>
+        </article>
+      </div>
+
+      <article class="sheet">
+        <div class="sheet-head controls-row">
+          <div>
+            <h2>Sovereign Export Geography &amp; Top Economies</h2>
+            <p class="sheet-note">Strict sovereign filter (<code>is_aggregate = FALSE</code>) eliminates regional double-counting.</p>
+          </div>
+          <div class="control-group">
+            <label for="overview-year-select">Snapshot Year</label>
+            <select id="overview-year-select"></select>
+          </div>
+        </div>
+        <div id="chart-choropleth" class="plot-box plot-tall"></div>
+        <div class="two-col-grid top-tables-grid">
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-top-exp">
+            <table>
+              <caption id="cap-top-exp">Top 15 Sovereign Exporters (Current US$)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">ISO3</th>
+                  <th scope="col">Economy</th>
+                  <th scope="col" class="num">Exports (US$ T)</th>
+                  <th scope="col" class="num">Share (%)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-top-exporters"></tbody>
+            </table>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-top-imp">
+            <table>
+              <caption id="cap-top-imp">Top 15 Sovereign Importers (Current US$)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">ISO3</th>
+                  <th scope="col">Economy</th>
+                  <th scope="col" class="num">Imports (US$ T)</th>
+                  <th scope="col" class="num">Balance (US$ B)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-top-importers"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- PANEL 2: CONCENTRATION & BREAKS -->
+    <section id="panel-concentration" role="tabpanel" aria-labelledby="tab-concentration" class="tab-panel" hidden>
+      <article class="sheet">
+        <div class="sheet-head controls-row">
+          <div>
+            <h2>Export Concentration &amp; Multipolarity (1990-2024)</h2>
+            <p class="sheet-note">
+              Compares the full reporting sovereign sample against a balanced constant cohort
+              to control composition bias.
+            </p>
+          </div>
+          <div class="control-group">
+            <label for="conc-metric-select">Metric</label>
+            <select id="conc-metric-select">
+              <option value="effective_n">Effective Exporters (1 / HHI)</option>
+              <option value="hhi">Herfindahl-Hirschman Index (HHI)</option>
+              <option value="gini">Gini Coefficient [0, 1]</option>
+              <option value="normalized_entropy">Normalized Shannon Entropy</option>
+              <option value="cr5_pct">Top-5 Sovereign Share (%)</option>
+            </select>
+          </div>
+        </div>
+        <div id="chart-concentration" class="plot-box"></div>
+      </article>
+
+      <div class="two-col-grid">
+        <article class="sheet">
+          <div class="sheet-head">
+            <h2>World Real Export Log-Growth &amp; Structural Breaks</h2>
+            <p class="sheet-note">Exact MAD shock detection and Quandt Likelihood Ratio (Sup-Wald) profile.</p>
+          </div>
+          <div id="chart-qlr-profile" class="plot-box"></div>
+        </article>
+
+        <article class="sheet">
+          <div class="sheet-head">
+            <h2>Regional Trade Balance Evolution (Current US$)</h2>
+            <p class="sheet-note">Net balance aggregated over sovereign economies by official World Bank region.</p>
+          </div>
+          <div id="chart-regional-balance" class="plot-box"></div>
+        </article>
+      </div>
+
+      <div class="two-col-grid">
+        <article class="sheet">
+          <h2>Balanced-Cohort Bootstrap 95% Confidence Intervals</h2>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-boot-ci">
+            <table>
+              <caption id="cap-boot-ci">Non-parametric bootstrap (B = 1,000 replicates)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Cohort</th>
+                  <th scope="col">Target</th>
+                  <th scope="col">Metric</th>
+                  <th scope="col" class="num">Estimate</th>
+                  <th scope="col" class="num">95% CI</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-boot-ci"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="sheet">
+          <h2>Chow &amp; Sup-Wald Structural Break Tests</h2>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-chow">
+            <table>
+              <caption id="cap-chow">Annual world real export log-growth regime tests</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Break Year</th>
+                  <th scope="col" class="num">F-Stat</th>
+                  <th scope="col" class="num">p-value</th>
+                  <th scope="col" class="num">Mean Before</th>
+                  <th scope="col" class="num">Mean After</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-chow"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PANEL 3: TARIFFS & TWFE -->
+    <section id="panel-tariffs" role="tabpanel" aria-labelledby="tab-tariffs" class="tab-panel" hidden>
+      <div class="two-col-grid">
+        <article class="sheet">
+          <div class="sheet-head">
+            <h2>Applied vs. MFN Mean Tariff Trajectory (1990-2022)</h2>
+            <p class="sheet-note">Intensive percentage rates aggregated exclusively by mean and median (never summed).</p>
+          </div>
+          <div id="chart-tariff-trends" class="plot-box"></div>
+        </article>
+
+        <article class="sheet">
+          <div class="sheet-head">
+            <h2>Applied Tariff vs. Trade Openness (2022 Cross-Section)</h2>
+            <p class="sheet-note">Sovereign cross-section at the latest complete WDI tariff year (2022).</p>
+          </div>
+          <div id="chart-tariff-scatter" class="plot-box"></div>
+        </article>
+      </div>
+
+      <article class="sheet">
+        <h2>Two-Way Fixed Effects (TWFE) &amp; Rank Correlation Results</h2>
+        <p class="sheet-note math-block">
+          Model specification: \( y_{i,t} = \beta_1 \text{Tariff}_{i,t} + \beta_2 \ln(\text{GDP}^{\text{real}}_{i,t}) + \alpha_i + \gamma_t + \varepsilon_{i,t} \),
+          with Arellano country-clustered standard errors.
+        </p>
+        <div class="two-col-grid">
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-twfe">
+            <table>
+              <caption id="cap-twfe">TWFE Panel Regressions (1990-2022, Sovereign Economies)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Specification</th>
+                  <th scope="col">Term</th>
+                  <th scope="col" class="num">Estimate</th>
+                  <th scope="col" class="num">Clustered SE</th>
+                  <th scope="col" class="num">t-stat</th>
+                  <th scope="col" class="num">p-value</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-twfe"></tbody>
+            </table>
+          </div>
+
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-corr">
+            <table>
+              <caption id="cap-corr">Non-Parametric Rank Associations</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Sample</th>
+                  <th scope="col" class="num">N obs</th>
+                  <th scope="col" class="num">Spearman rho</th>
+                  <th scope="col" class="num">p-value</th>
+                  <th scope="col" class="num">Kendall tau</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-corr"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="caveat-box" id="twfe-caveat"></p>
+      </article>
+    </section>
+
+    <!-- PANEL 4: COUNTRY EXPLORER & SQL -->
+    <section id="panel-country" role="tabpanel" aria-labelledby="tab-country" class="tab-panel" hidden>
+      <article class="sheet">
+        <div class="sheet-head controls-row">
+          <div>
+            <h2>Sovereign Economy Deep Dive</h2>
+            <p class="sheet-note" id="country-meta-line">Select a sovereign economy to inspect nominal/real flows, balance (% GDP), and Theil-Sen/Hamed-Rao trend.</p>
+          </div>
+          <div class="control-group">
+            <label for="country-select">Economy</label>
+            <select id="country-select"></select>
+          </div>
+        </div>
+        <div class="kpi-strip" id="country-kpis"></div>
+        <div class="two-col-grid">
+          <div id="chart-country-flows" class="plot-box"></div>
+          <div id="chart-country-ratios" class="plot-box"></div>
+        </div>
+      </article>
+
+      <article class="sheet">
+        <div class="sheet-head controls-row">
+          <div>
+            <h2>DuckDB Analytical SQL Layer (Parquet Direct Query)</h2>
+            <p class="sheet-note">Reproducible SQL queries executed directly against <code>data/processed/world_bank_trade.parquet</code>.</p>
+          </div>
+          <div class="control-group">
+            <label for="sql-query-select">SQL Query</label>
+            <select id="sql-query-select"></select>
+          </div>
+        </div>
+        <p class="sheet-note" id="sql-query-desc"></p>
+        <pre class="sql-code"><code id="sql-query-code"></code></pre>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-sql-preview">
+          <table>
+            <caption id="cap-sql-preview">Query Output Preview (First 20 Rows)</caption>
+            <thead id="thead-sql"></thead>
+            <tbody id="tbody-sql"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- PANEL 5: FORECASTING & METHODS -->
+    <section id="panel-forecasting" role="tabpanel" aria-labelledby="tab-forecasting" class="tab-panel" hidden>
+      <article class="sheet">
+        <div class="sheet-head controls-row">
+          <div>
+            <h2>Log-Scale Time-Series Forecasts (2025-2029)</h2>
+            <p class="sheet-note">
+              Trained strictly on complete observations (1990-2024). Retransformed via \( \hat{Y}^{\text{med}} = \exp(\hat{\mu}_z) \)
+              with asymmetric 95% prediction intervals.
+            </p>
+          </div>
+          <div class="control-group">
+            <label for="forecast-series-select">Benchmark Series</label>
+            <select id="forecast-series-select"></select>
+            <label for="forecast-model-select">Model</label>
+            <select id="forecast-model-select">
+              <option value="Ensemble">Ensemble (Holt + ARIMA)</option>
+              <option value="DampedHolt">Damped Holt ETS(A,Ad,N)</option>
+              <option value="LogARIMA">AICc Log-ARIMA</option>
+              <option value="Drift">Random Walk with Drift</option>
+              <option value="Naive">Random Walk (Naive)</option>
+            </select>
+          </div>
+        </div>
+        <div id="chart-forecast" class="plot-box plot-tall"></div>
+      </article>
+
+      <div class="two-col-grid">
+        <article class="sheet">
+          <h2>Pooled Rolling-Origin Backtest Summary (Origins 2014-2023, h = 1..3)</h2>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-bt-overall">
+            <table>
+              <caption id="cap-bt-overall">Expanding-window out-of-sample evaluation across 15 benchmark series</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col" class="num">N</th>
+                  <th scope="col" class="num">MASE</th>
+                  <th scope="col" class="num">sMAPE (%)</th>
+                  <th scope="col" class="num">RMSLE</th>
+                  <th scope="col" class="num">95% Cov.</th>
+                  <th scope="col" class="num">Winkler</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-bt-overall"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="sheet">
+          <h2>Harvey-Leybourne-Newbold Diebold-Mariano Tests (h = 1)</h2>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-dm">
+            <table>
+              <caption id="cap-dm">Paired log-squared-error differential vs. Naive and Drift</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Candidate</th>
+                  <th scope="col">Benchmark</th>
+                  <th scope="col" class="num">Pairs</th>
+                  <th scope="col" class="num">DM-HLN Stat</th>
+                  <th scope="col" class="num">p-value</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-dm"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <article class="sheet">
+        <h2>Mathematical Specification &amp; Stationarity Diagnostics</h2>
+        <div class="math-grid">
+          <div>
+            <h3>Dimensional &amp; Log-Space Equations</h3>
+            <p class="math-line">1. Concentration &amp; Multipolarity: \( \mathrm{HHI}_t = \sum_{i=1}^{N_t} s_{i,t}^2, \quad N_{\mathrm{eff},t} = \mathrm{HHI}_t^{-1}, \quad H_t = -\sum_{i=1}^{N_t} s_{i,t}\ln s_{i,t} \).</p>
+            <p class="math-line">2. Hamed-Rao Variance Inflation: \( V^*(S) = V(S)\left[1 + \frac{2}{n(n-1)(n-2)}\sum_{k=1}^{L}(n-k)(n-k-1)(n-k-2)\hat{\rho}_k\right] \).</p>
+            <p class="math-line">3. Log-Scale Back-Transform: \( \hat{Y}_{T+h}^{\mathrm{med}} = e^{\hat{\mu}_z}, \quad \mathbb{E}[Y_{T+h}] = e^{\hat{\mu}_z + \frac{1}{2}\hat{\sigma}_z^2}, \quad \mathrm{PI}_{95} = \left[e^{\hat{\mu}_z - z_{0.975}\hat{\sigma}_z},\; e^{\hat{\mu}_z + z_{0.975}\hat{\sigma}_z}\right] \).</p>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cap-diag">
+            <table>
+              <caption id="cap-diag">Unit-Root &amp; Residual Diagnostics (ADF, KPSS, Ljung-Box)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Series</th>
+                  <th scope="col" class="num">ADF level p</th>
+                  <th scope="col" class="num">ADF diff p</th>
+                  <th scope="col" class="num">KPSS diff p</th>
+                  <th scope="col" class="num">LB(3) p</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-diag"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <p>
+        Data Attribution: World Bank Open Data — World Development Indicators (CC BY 4.0).
+        All numbers are derived reproducibly from <code>data/processed/world_bank_trade.parquet</code>.
+      </p>
+      <p class="mono" id="footer-provenance"></p>
+    </div>
+  </footer>
+</body>
+</html>

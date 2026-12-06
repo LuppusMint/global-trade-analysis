@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Create environment and install dependencies
+        run: |
+          uv venv --python 3.12 --clear .venv
+          uv pip install --python .venv/bin/python -r requirements-dev.txt
+
+      - name: Run Ruff lint
+        run: .venv/bin/ruff check src scripts tests
+
+      - name: Run pytest suite
+        run: .venv/bin/pytest -q
